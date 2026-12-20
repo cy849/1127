@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101715">
+  <meta name="description" content="雾线撤离：在巡逻无人机与合拢的雾线之间寻找撤离点。">
+  <title>雾线撤离 · ECHO ZONE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="game" aria-label="雾线撤离">
+    <canvas id="view" tabindex="-1" aria-label="第一人称游戏画面">当前浏览器无法显示游戏画面。</canvas>
+    <div class="frame" aria-hidden="true"></div>
+    <div id="damage" aria-hidden="true"></div>
+
+    <div id="hud" hidden>
+      <div class="hud-cell mission">
+        <div class="eyebrow"><span class="lamp"></span> 当前任务 <span class="serial">// 01</span></div>
+        <strong id="objective">前往撤离点</strong>
+        <div class="zone"><span id="phase">雾线监测</span><time id="timer">--:--</time></div>
+      </div>
+      <div id="compass" class="compass" aria-label="方向">北 · 000°</div>
+      <div class="hud-cell scanner">
+        <div class="eyebrow"><span class="lamp"></span> 区域扫描</div>
+        <canvas id="radar" width="144" height="144" aria-label="小地图"></canvas>
+      </div>
+      <div id="message" class="message" role="status"></div>
+      <div id="hit" aria-hidden="true"></div>
+      <div class="hud-cell vitals">
+        <div class="eyebrow">生命值 <span class="serial">// HP</span></div>
+        <div class="readouts"><strong id="hp">100</strong><span class="kit">医疗包 <b id="meds">0</b></span></div>
+      </div>
+      <div class="hud-cell equipment">
+        <div class="eyebrow">弹药 <span class="serial">// AMMO</span></div>
+        <div class="readouts"><strong id="ammo">—</strong><span class="reserve" aria-label="备用弹药">/ <b id="reserve">—</b></span></div>
+      </div>
+       <p class="desktop-hint"><kbd>WASD</kbd> 移动 <span>·</span> <kbd>R</kbd> 装填 <span>·</span> <kbd>F</kbd> 治疗 <span>·</span> <kbd>Esc</kbd> 暂停 <small id="status" hidden></small></p>
+    </div>
+
+    <div id="touch" hidden>
+      <div id="lookPad" aria-label="滑动调整视角"></div>
+      <div id="movePad" aria-label="虚拟摇杆"><div id="stick"></div></div>
+      <button id="pause" class="touch-btn" type="button" aria-label="暂停">Ⅱ</button>
+      <button id="fire" class="touch-btn fire" type="button" aria-label="射击">射击</button>
+      <button id="reload" class="touch-btn" type="button" aria-label="装填弹药">装填</button>
+      <button id="sprint" class="touch-btn" type="button" aria-label="冲刺">冲刺</button>
+      <button id="med" class="touch-btn" type="button" aria-label="使用医疗包">治疗</button>
+    </div>
+
+    <section id="overlay" aria-labelledby="title">
+      <div class="landing">
+        <div class="landing-top"><span class="mark" aria-hidden="true"><i></i></span><span>野外撤离行动 <span class="serial">/</span> FIELD OPERATIONS</span></div>
+        <div class="landing-main">
+          <p id="kicker" class="eyebrow"><span class="lamp"></span> 撤离任务 / 01</p>
+          <h1 id="title">雾线撤离</h1>
+          <p class="subtitle">ECHO ZONE</p>
+           <p id="briefing">你有 3 分 30 秒。搜集补给、击落 5 台巡逻无人机，再赶到绿色信标并停留 2.5 秒。雾线合拢时，安全区外会持续掉血。</p>
+          <button id="start" type="button">进入战区</button>
+        </div>
+        <div class="control-sheet">
+          <h2 class="eyebrow">行动指引 <span class="serial">// CONTROLS</span></h2>
+          <ul class="desktop-guide">
+            <li><kbd>WASD</kbd> 移动</li>
+            <li><kbd>鼠标 / 方向键</kbd> 视角</li>
+            <li><kbd>左键 / 空格</kbd> 射击</li>
+            <li><kbd>R</kbd> 装填</li>
+            <li><kbd>F</kbd> 治疗</li>
+            <li><kbd>Shift</kbd> 冲刺</li>
+            <li><kbd>Esc / P</kbd> 暂停</li>
+          </ul>
+           <p class="touch-guide">左下摇杆移动，滑动右半屏调整视角。按住射击键可连发，移动时按住冲刺键可加速。</p>
+        </div>
+      </div>
+      <aside class="telemetry" aria-hidden="true">
+        <span>01 / ECHO</span>
+        <span class="telemetry-line"></span>
+        <span>雾线监测中</span>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
