@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101313">
+  <title>FRONTIER / 边境余烬</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./game.js" type="module"></script>
+</head>
+<body data-state="menu">
+  <main id="app" aria-label="FRONTIER / 边境余烬">
+    <canvas id="viewport" aria-label="边境余烬游戏画面"></canvas>
+
+    <section id="menu" aria-labelledby="game-title">
+      <div class="menu-grain" aria-hidden="true"></div>
+      <div class="menu-shell">
+        <header class="masthead">
+          <div class="brand">
+            <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M18 2.5 33.5 18 18 33.5 2.5 18 18 2.5Z" stroke="currentColor"/>
+              <path d="M9.5 22.5 17.8 11l8.7 11.5h-5.1l-3.6-4.7-3.3 4.7h-5Z" fill="currentColor"/>
+            </svg>
+            <div><strong>FRONTIER DIVISION</strong><span>边境行动组</span></div>
+          </div>
+          <div class="dispatch"><i aria-hidden="true"></i><span>信号已连通<span class="dispatch-en" lang="en"> / LINK ESTABLISHED</span></span></div>
+        </header>
+
+        <div class="menu-main">
+          <div class="hero">
+            <p class="eyebrow"><span>01</span><span class="rule" aria-hidden="true"></span><span>边境行动档案</span></p>
+            <h1 id="game-title"><span class="wordmark" lang="en">FRONTIER</span><span class="subtitle">边境余烬</span></h1>
+            <p class="hero-copy">信号圈正在收缩。穿过荒野，回收补给，在失控哨机的围猎中活到最后。</p>
+            <button id="start" type="button">
+              <span class="start-icon" aria-hidden="true">▶</span><span class="start-label">进入战区<small lang="en">BEGIN MISSION</small></span><span class="start-arrow" aria-hidden="true">↗</span>
+            </button>
+            <details class="howto">
+              <summary><span aria-hidden="true">＋</span> 操作指南 <span class="howto-en" lang="en">/ FIELD MANUAL</span></summary>
+              <div class="controls-detail">
+                <p><span>键鼠</span><kbd>W A S D</kbd> 移动 · 鼠标瞄准／发射 · <kbd>R</kbd> 换弹 · <kbd>E</kbd> 拾取 · <kbd>Shift</kbd> 冲刺 · <kbd>Esc</kbd> 暂停</p>
+                <p><span>触屏</span> 左侧摇杆移动，拖动右侧视野瞄准，使用屏幕按钮执行动作。</p>
+              </div>
+            </details>
+          </div>
+
+          <aside class="field-intel" aria-label="任务简报">
+            <div class="sector-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><b></b></div>
+            <div class="intel-card">
+              <div class="intel-top"><span lang="en">FIELD INTEL</span><span class="intel-id" lang="en">FD—01</span></div>
+              <h2>灰烬地带</h2>
+              <p lang="en">THE ASH BELT</p>
+              <div class="intel-bottom"><span>单人生存</span><span>无人哨机</span></div>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="menu-footer">
+          <div><span class="footer-bars" aria-hidden="true">▰▰▰</span> <span lang="en">FIELD OPS</span><span class="footer-divider" aria-hidden="true"></span><span>单人行动</span></div>
+          <span class="footer-right" lang="en">01 <b>/</b> SURVIVAL PROTOCOL</span>
+        </footer>
+      </div>
+    </section>
+
+    <section id="hud" aria-label="游戏状态" hidden>
+      <div class="hud-compass hud-plate">
+        <span id="compass" aria-label="方位">北</span><strong id="bearing" aria-label="方位角">000°</strong>
+        <div class="compass-ticks" aria-hidden="true"></div>
+      </div>
+      <div class="hud-mission hud-plate">
+        <div class="mission-tag"><i aria-hidden="true"></i><span>行动目标</span></div>
+        <p id="objective">存活并留在信号圈内</p>
+        <div class="hud-zone"><span id="zone-phase">信号圈</span><strong id="zone-time">--:--</strong></div>
+      </div>
+      <div class="hud-map hud-plate">
+        <div class="map-header"><span>战术地图</span><span class="live-count">剩余 <strong id="alive">--</strong></span></div>
+        <canvas id="minimap" width="144" height="144" aria-label="战术地图"></canvas>
+      </div>
+      <button id="pause" class="hud-action" type="button" aria-label="暂停游戏" title="暂停游戏">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>
+      </button>
+      <div id="feed" role="log" aria-label="行动动态"></div>
+      <div class="hud-vitals hud-plate">
+        <div><span><i class="vital-dot health-dot" aria-hidden="true"></i>生命</span><strong id="health">100</strong></div>
+        <div><span><i class="vital-dot shield-dot" aria-hidden="true"></i>护盾</span><strong id="shield">50</strong></div>
+      </div>
+      <div class="hud-ammo hud-plate"><span class="ammo-label">脉冲发射器</span><div><strong id="ammo" aria-label="当前弹量">24</strong><span aria-hidden="true">/</span><span id="reserve" aria-label="备用弹量">72</span></div></div>
+      <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+      <div id="hitmarker" aria-hidden="true"><i></i><i></i></div>
+      <div id="damage" aria-hidden="true"></div>
+      <div id="prompt" role="status" aria-label="行动提示"></div>
+    </section>
+
+    <div id="touch" aria-label="触屏操作" hidden>
+      <div id="stick" aria-label="移动摇杆"><div id="stick-thumb"></div></div>
+      <div id="look" aria-label="拖动瞄准"></div>
+      <div class="touch-buttons">
+        <button id="sprint" class="touch-button" type="button">冲刺</button>
+        <button id="interact" class="touch-button" type="button">拾取</button>
+        <button id="reload" class="touch-button" type="button">换弹</button>
+        <button id="fire" class="touch-button" type="button">发射</button>
+      </div>
+    </div>
+
+    <section id="overlay" aria-labelledby="overlay-title" aria-describedby="overlay-text" role="dialog" aria-modal="true" hidden>
+      <div class="overlay-card">
+        <p class="eyebrow"><span class="rule" aria-hidden="true"></span><span lang="en">FRONTIER / FIELD OPS</span></p>
+        <h2 id="overlay-title">行动暂停</h2>
+        <p id="overlay-text">准备完毕后继续行动。</p>
+        <div class="overlay-actions">
+          <button id="resume" type="button">继续行动</button>
+          <button id="restart" type="button">重新开始</button>
+          <button id="quit" type="button">返回主菜单</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

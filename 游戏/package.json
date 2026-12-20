@@ -1,0 +1,6 @@
+{
+  "name": "frontier-embers",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node tools/serve.mjs", "test": "node --test", "build": "node tools/build.mjs", "test:browser": "node tools/browser-smoke.mjs" }
+}

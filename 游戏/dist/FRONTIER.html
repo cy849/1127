@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101313">
+  <title>FRONTIER / 边境余烬</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --ink: #101313;
+  --paper: #f0eee4;
+  --muted: #c2c4b8;
+  --accent: #f2bf67;
+  --line: #dce1cc38;
+  --mono: "Cascadia Mono", Consolas, monospace;
+  --sans: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --top: max(18px, env(safe-area-inset-top));
+  --right: max(18px, env(safe-area-inset-right));
+  --bottom: max(18px, env(safe-area-inset-bottom));
+  --left: max(18px, env(safe-area-inset-left));
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--ink); color: var(--paper); font: 16px/1.5 var(--sans); }
+button, summary { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, summary:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+#app { height: 100%; height: 100dvh; position: relative; isolation: isolate; overflow: hidden; }
+#viewport { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; background: linear-gradient(170deg, #576660, #283a35 56%, #292821 57%, #161914); }
+body[data-state="playing"] #viewport { cursor: crosshair; }
+
+/* Mission front page */
+#menu {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(0deg, #0d1111ec 0%, transparent 42%, transparent 69%, #0d1111c9 100%),
+    linear-gradient(90deg, #101414fe 0%, #111514e8 24%, #11151480 59%, #11151418 83%, #11151445 100%);
+}
+.menu-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .27;
+  background: repeating-linear-gradient(0deg, #11141400 0px 3px, #0d101075 3px 4px);
+  mask-image: linear-gradient(110deg, transparent 19%, #000 77%);
+}
+.menu-shell {
+  flex: 1;
+  align-self: flex-start;
+  width: 100%;
+  max-width: 1640px;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: max(clamp(18px, 4.6vh, 54px), env(safe-area-inset-top)) max(clamp(20px, 6vw, 96px), env(safe-area-inset-right)) max(clamp(15px, 3vh, 32px), env(safe-area-inset-bottom)) max(clamp(20px, 6vw, 96px), env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  position: relative;
+}
+.masthead, .menu-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.masthead { padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-mark { width: 34px; height: 34px; color: var(--accent); flex: none; }
+.brand strong, .brand span { display: block; }
+.brand strong { font: 700 11px/1.25 var(--mono); letter-spacing: .15em; }
+.brand span { color: var(--muted); font-size: 10px; letter-spacing: .23em; margin-top: 3px; }
+.dispatch { display: flex; align-items: center; gap: 8px; color: #daebd2; font-size: 11px; white-space: nowrap; }
+.dispatch i, .mission-tag i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: #b4cf9a; box-shadow: 0 0 10px #93cc89b5; }
+.dispatch-en { font-family: var(--mono); letter-spacing: .06em; color: #b9c4b3; }
+.menu-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(142px, 215px); align-items: center; gap: clamp(18px, 4vw, 74px); padding: clamp(28px, 7vh, 106px) 0; }
+.hero { width: 100%; }
+.eyebrow { display: flex; align-items: center; gap: 12px; color: var(--accent); font: 700 11px/1.4 var(--mono); letter-spacing: .22em; margin: 0 0 15px; }
+.eyebrow .rule { width: 30px; height: 1px; background: currentColor; }
+#game-title { margin: 0; line-height: 1; }
+.wordmark {
+  display: block;
+  width: max-content;
+  font: 900 clamp(53px, 10.7vw, 165px)/.84 "Arial Black", Impact, var(--sans);
+  letter-spacing: -.095em;
+  padding-right: .1em;
+  color: #f4f0df;
+  text-shadow: 0 4px 26px #0008, 0 1px 1px #0009;
+}
+.subtitle { display: block; margin-top: 14px; color: var(--accent); font-size: clamp(27px, 3.4vw, 53px); font-weight: 850; letter-spacing: .3em; text-shadow: 0 2px 18px #050805aa; }
+.hero-copy { max-width: 34em; margin: clamp(17px, 3vh, 30px) 0 22px; color: #e0e1d6; font-size: clamp(13px, 1.55vw, 17px); line-height: 1.8; letter-spacing: .05em; text-wrap: pretty; }
+#start {
+  display: inline-flex;
+  min-width: min(100%, 238px);
+  align-items: center;
+  gap: 13px;
+  padding: 10px 16px;
+  border: 1px solid #ffe0a2;
+  border-radius: 0;
+  background: linear-gradient(104deg, #f5ce83, #e5ad52 85%);
+  color: #1b1711;
+  text-align: left;
+  box-shadow: 0 10px 28px #0007, inset 0 0 0 2px #3d280326;
+  transition: background-color .16s, box-shadow .16s, transform .16s;
+}
+#start:hover { background: #ffdb91; box-shadow: 0 10px 30px #0008, 0 0 23px #f2bf6742; }
+#start:active { transform: translateY(2px); }
+.start-icon { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #251c1366; font-size: 12px; }
+.start-label { font-size: 17px; font-weight: 850; line-height: 1.15; letter-spacing: .13em; }
+.start-label small { display: block; margin-top: 4px; font: 700 9px/1 var(--mono); letter-spacing: .13em; }
+.start-arrow { margin-left: auto; padding-left: 9px; font-size: 21px; }
+.howto { width: fit-content; max-width: 100%; margin-top: 13px; color: var(--muted); }
+.howto summary { display: flex; align-items: center; gap: 5px; min-height: 30px; width: fit-content; cursor: pointer; list-style: none; font-size: 11px; letter-spacing: .08em; }
+.howto summary::-webkit-details-marker { display: none; }
+.howto summary > span:first-child { color: var(--accent); font-size: 15px; margin-right: 3px; transition: transform .16s; }
+.howto[open] summary > span:first-child { transform: rotate(45deg); }
+.howto summary:hover { color: white; }
+.howto-en { font-family: var(--mono); }
+.controls-detail { border-left: 1px solid var(--line); margin: 6px 0 0; padding: 1px 0 1px 11px; font-size: 11px; line-height: 1.7; }
+.controls-detail p { margin: 4px 0; }
+.controls-detail p span { display: inline-block; color: var(--accent); margin-right: 8px; }
+kbd { border: 1px solid var(--line); padding: 0 2px; font-family: var(--mono); white-space: nowrap; }
+.field-intel { display: flex; flex-direction: column; align-items: flex-end; align-self: end; gap: 16px; padding-bottom: 9px; }
+.sector-mark { --mark: #eae5cc70; position: relative; width: 52px; aspect-ratio: 1; margin-right: 5px; }
+.sector-mark span { position: absolute; width: 11px; height: 11px; border-style: solid; border-color: var(--mark); }
+.sector-mark span:nth-child(1) { inset: 0 auto auto 0; border-width: 1px 0 0 1px; }
+.sector-mark span:nth-child(2) { inset: 0 0 auto auto; border-width: 1px 1px 0 0; }
+.sector-mark span:nth-child(3) { inset: auto auto 0 0; border-width: 0 0 1px 1px; }
+.sector-mark span:nth-child(4) { inset: auto 0 0 auto; border-width: 0 1px 1px 0; }
+.sector-mark b { position: absolute; inset: 45% 20%; background: var(--mark); height: 1px; }
+.sector-mark b::after { content: ""; position: absolute; inset: 0; background: inherit; transform: rotate(90deg); }
+.intel-card { width: 100%; padding: 13px 14px 10px; border: 1px solid #e7e8cf4a; border-top-color: #f2bf67bb; background: #101515cc; backdrop-filter: blur(8px); box-shadow: 0 12px 28px #0003; }
+.intel-top, .intel-bottom { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.intel-top { color: var(--accent); font: 700 10px/1.3 var(--mono); letter-spacing: .1em; }
+.intel-id { color: var(--muted); }
+.intel-card h2 { margin: 10px 0 1px; font-size: clamp(17px, 2vw, 24px); letter-spacing: .11em; }
+.intel-card p { margin: 0 0 12px; font: 10px/1.3 var(--mono); letter-spacing: .12em; color: var(--muted); }
+.intel-bottom { border-top: 1px solid var(--line); padding-top: 9px; color: #d8dbcb; font-size: 10px; letter-spacing: .07em; }
+.menu-footer { padding-top: 12px; border-top: 1px solid var(--line); font: 10px/1.3 var(--mono); color: #d2d4c5; letter-spacing: .13em; }
+.menu-footer div { display: flex; align-items: center; gap: 8px; }
+.footer-bars, .footer-right b { color: var(--accent); }
+.footer-bars { letter-spacing: -1px; }
+.footer-divider { display: block; width: 11px; height: 1px; background: currentColor; opacity: .6; }
+
+/* HUD, reticle and tactical readouts */
+#hud { position: absolute; z-index: 2; inset: 0; pointer-events: none; user-select: none; --map-size: clamp(86px, 14vw, 144px); --hud-bottom: var(--bottom); }
+.hud-plate { position: absolute; background: #101614db; border: 1px solid #e4ecc536; box-shadow: 0 4px 16px #0004; }
+.hud-compass { top: var(--top); left: 50%; transform: translateX(-50%); display: flex; align-items: baseline; justify-content: center; column-gap: 11px; padding: 6px 10px 10px; min-width: 100px; text-align: center; }
+#compass { font-size: 12px; color: var(--accent); }
+#bearing { font: 700 14px/1 var(--mono); }
+.compass-ticks { position: absolute; bottom: 0; height: 4px; left: 5px; right: 5px; background: repeating-linear-gradient(90deg, #d5dfd25e 0 1px, transparent 1px 8px); }
+.compass-ticks::after { content: ""; display: block; margin-inline: auto; height: 100%; width: 2px; background: var(--accent); }
+.hud-mission { top: var(--top); left: var(--left); padding: 8px 10px 6px; width: min(260px, 35vw); border-left-color: var(--accent); }
+.mission-tag { display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 10px; letter-spacing: .14em; }
+.mission-tag i { width: 4px; height: 4px; background: currentColor; box-shadow: none; }
+#objective { margin: 3px 0 6px; font-size: 13px; line-height: 1.4; font-weight: 650; text-wrap: pretty; }
+.hud-zone { display: flex; align-items: center; justify-content: space-between; gap: 4px; border-top: 1px solid var(--line); padding-top: 5px; font-size: 10px; color: #d9dccc; }
+#zone-time { color: var(--accent); font: 700 12px/1 var(--mono); }
+.hud-map { top: var(--top); right: var(--right); padding: 5px; }
+.map-header, .live-count { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; white-space: nowrap; }
+.map-header { padding: 1px 1px 5px; color: #d2d6c6; }
+#alive { font: 700 12px/1 var(--mono); color: var(--accent); }
+#minimap { display: block; width: var(--map-size); height: var(--map-size); background: #202925; border: 1px solid #afb99440; }
+#pause { top: var(--top); right: calc(var(--right) + var(--map-size) + 20px); position: absolute; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; pointer-events: auto; }
+.hud-action { border: 1px solid #eef3db56; background: #101614db; }
+.hud-action:hover { border-color: var(--accent); color: var(--accent); }
+#feed { position: absolute; top: calc(var(--top) + var(--map-size) + 35px); right: var(--right); width: max-content; max-width: min(220px, 42vw); text-align: right; font-size: 11px; white-space: pre-line; text-shadow: 0 1px 4px #000, 0 1px 3px #000; opacity: 0; transition: opacity .18s; }
+#feed.is-active { opacity: 1; }
+#feed > * { display: block; margin: 0 0 4px auto; padding: 2px 5px; width: fit-content; background: #101614c7; }
+.hud-vitals { left: var(--left); bottom: var(--hud-bottom); min-width: clamp(108px, 18vw, 170px); padding: 6px 9px; }
+.hud-vitals div { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 11px; color: #d8dcd0; padding-bottom: 4px; background: linear-gradient(90deg, #b7d491 var(--health, 100%), #ffffff22 0) bottom / 100% 2px no-repeat; }
+.hud-vitals div + div { background-image: linear-gradient(90deg, #8ad4db var(--shield, 60%), #ffffff22 0); }
+.hud-vitals div + div { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+.vital-dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; transform: rotate(45deg); }
+.health-dot { background: #b7d491; }
+.shield-dot { background: #8ad4db; }
+.hud-vitals strong { font: 700 17px/1 var(--mono); color: var(--paper); }
+.hud-ammo { right: var(--right); bottom: var(--hud-bottom); padding: 6px 10px; min-width: 108px; text-align: right; }
+.ammo-label { display: block; color: #d8dcd0; font-size: 10px; letter-spacing: .1em; }
+.hud-ammo div { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; font: 12px/1 var(--mono); color: var(--muted); }
+#ammo { font-size: 27px; color: var(--accent); }
+#prompt { position: absolute; top: calc(50% + 43px); left: 50%; transform: translateX(-50%); max-width: 85vw; border: 1px solid #f2bf6770; background: #101614ef; padding: 5px 10px; color: var(--accent); text-align: center; font-size: 12px; font-weight: 700; }
+#prompt:empty { display: none; }
+.reticle, #hitmarker { position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); }
+.reticle i, .reticle b { position: absolute; background: #f5f4de; box-shadow: 0 0 2px #020302, 0 0 3px #020302; }
+.reticle i:nth-child(1), .reticle i:nth-child(2) { width: 1px; height: 6px; left: calc(50% - .5px); }
+.reticle i:nth-child(1) { top: 0; }
+.reticle i:nth-child(2) { bottom: 0; }
+.reticle i:nth-child(3), .reticle i:nth-child(4) { height: 1px; width: 6px; top: calc(50% - .5px); }
+.reticle i:nth-child(3) { left: 0; }
+.reticle i:nth-child(4) { right: 0; }
+.reticle b { width: 2px; height: 2px; top: calc(50% - 1px); left: calc(50% - 1px); border-radius: 50%; }
+#hitmarker { opacity: 0; transition: opacity 100ms ease-out; }
+#hitmarker i { position: absolute; top: 12px; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, #fff6cb 0 25%, transparent 25% 75%, #fff6cb 75%); filter: drop-shadow(0 0 2px #000); }
+#hitmarker i:first-child { transform: rotate(45deg); }
+#hitmarker i:last-child { transform: rotate(-45deg); }
+#damage { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse, transparent 44%, #d24f28c9 100%); transition: opacity 170ms ease-out; }
+#hitmarker.is-active { opacity: 1; }
+
+/* Touch surfaces: look and joystick are independent; buttons sit above look. */
+#touch { position: absolute; z-index: 3; inset: 0; pointer-events: none; user-select: none; touch-action: none; }
+#stick, #look, .touch-button { pointer-events: auto; touch-action: none; }
+#stick { position: absolute; z-index: 1; left: var(--left); bottom: var(--bottom); width: clamp(82px, 19vmin, 125px); aspect-ratio: 1; border: 1px solid #e8ebd380; border-radius: 50%; background: #10161478; box-shadow: inset 0 0 0 6px #e8ebd315; }
+#stick-thumb { pointer-events: none; position: absolute; inset: 29%; border: 1px solid #e8ebd388; border-radius: 50%; background: #e8ebd34b; }
+#look { position: absolute; top: calc(var(--top) + 40px); left: 45%; right: 0; bottom: 0; }
+.touch-buttons { position: absolute; z-index: 1; right: var(--right); bottom: var(--bottom); display: grid; grid-template-columns: repeat(2, auto); gap: 6px; align-items: center; justify-items: center; }
+.touch-button { width: clamp(42px, 10vmin, 60px); aspect-ratio: 1; border: 1px solid #e8ebd380; border-radius: 50%; background: #101614c4; font-size: 11px; font-weight: 700; padding: 0; }
+.touch-button:active, .touch-button.is-active { filter: brightness(1.5); }
+#fire { background: #d2a253d9; border-color: #ffdf9c; color: #141410; }
+body:has(#touch:not([hidden])) #hud { --hud-bottom: calc(var(--bottom) + clamp(93px, 22vmin, 140px)); }
+
+/* Shared pause/end dialog */
+#overlay { position: absolute; z-index: 20; inset: 0; padding: var(--top) var(--right) var(--bottom) var(--left); display: flex; align-items: center; justify-content: center; overflow: auto; background: #0d1213ae; backdrop-filter: blur(5px); }
+.overlay-card { position: relative; width: min(100%, 435px); margin: auto; padding: clamp(21px, 5vw, 38px); border: 1px solid #c6c7ae5e; border-top: 2px solid var(--accent); background: linear-gradient(142deg, #232a23, #151b17 68%); box-shadow: 0 20px 60px #0008; }
+#overlay-title { margin: 0; font-size: clamp(25px, 5vw, 41px); letter-spacing: .07em; line-height: 1.25; }
+#overlay-text { margin: 11px 0 22px; color: var(--muted); font-size: 14px; white-space: pre-line; }
+.overlay-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.overlay-actions button { flex-grow: 1; min-height: 41px; border: 1px solid #dce1cc56; padding: 6px 12px; background: #151916; font-size: 12px; font-weight: 700; }
+.overlay-actions button:hover { border-color: var(--accent); }
+.overlay-actions #resume, body[data-state="ended"] .overlay-actions #restart { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+body[data-state="ended"] .overlay-actions #resume { display: none; }
+
+@media (max-width: 760px) {
+  .menu-main { grid-template-columns: minmax(0, 1fr) minmax(126px, 153px); gap: 14px; }
+  .wordmark { font-size: clamp(45px, 11.1vw, 84px); }
+}
+
+@media (orientation: portrait) {
+  #menu { background: linear-gradient(0deg, #0d1111f3 0%, #12171770 62%, #0d1111cf 100%), linear-gradient(90deg, #101414e0, #11151438); }
+  .menu-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 16px; align-content: center; padding: clamp(21px, 5vh, 58px) 0; }
+  .wordmark { font-size: clamp(40px, 14.1vw, 116px); }
+  .field-intel { justify-self: end; width: min(185px, 100%); padding-bottom: 0; }
+  .sector-mark { display: none; }
+  .hero-copy { max-width: 32ch; }
+}
+
+@media (max-width: 520px) {
+  :root { --top: max(10px, env(safe-area-inset-top)); --right: max(10px, env(safe-area-inset-right)); --bottom: max(10px, env(safe-area-inset-bottom)); --left: max(10px, env(safe-area-inset-left)); }
+  .dispatch-en { display: none; }
+  .hud-compass { min-width: 71px; padding-inline: 5px; gap: 4px; }
+  .hud-mission { width: 33vw; padding: 5px 6px; }
+  #objective { font-size: 10px; }
+  .hud-zone { font-size: 9px; }
+  #zone-time { font-size: 10px; }
+  #pause { right: var(--right); top: calc(var(--top) + var(--map-size) + 30px); width: 44px; height: 38px; }
+  #feed { top: calc(var(--top) + var(--map-size) + 71px); }
+  #look { top: calc(var(--top) + clamp(86px, 14vw, 144px) + 69px); }
+}
+
+@media (max-width: 350px) {
+  .footer-right { display: none; }
+  .brand strong { letter-spacing: .07em; }
+  .wordmark { font-size: 14vw; }
+}
+
+@media (orientation: landscape) and (max-height: 535px) {
+  .menu-shell { padding-top: max(13px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .masthead { padding-bottom: 7px; }
+  .brand-mark { width: 27px; height: 27px; }
+  .menu-main { padding: 12px 0; }
+  .wordmark { font-size: min(10vw, 15.5vh); }
+  .subtitle { margin-top: 8px; font-size: clamp(20px, 6.3vh, 34px); }
+  .eyebrow { margin-bottom: 8px; }
+  .hero-copy { margin: 8px 0 9px; }
+  #start { padding: 5px 11px; }
+  .howto { margin-top: 4px; }
+  .howto summary { min-height: 23px; }
+  .field-intel { gap: 7px; padding-bottom: 0; }
+  .sector-mark { display: none; }
+  .menu-footer { padding-top: 6px; }
+  #hud { --map-size: clamp(65px, 21vh, 108px); }
+}
+
+@media (max-width: 520px) and (orientation: landscape) and (max-height: 535px) {
+  #look { top: calc(var(--top) + clamp(65px, 21vh, 108px) + 69px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
+}
+
+  </style>
+  <script type="module">
+const WORLD = 132;
+const clamp = (n,a,b) => Math.max(a,Math.min(n,b));
+const distance = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
+const heading = (a,b) => Math.atan2(b.x-a.x,a.z-b.z);
+function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+function direction(yaw,pitch=0){return [Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)];}
+
+function rayBox(o,v,b,max=Infinity){
+  let lo=0,hi=max;
+  const limits=[[b.x-b.w/2,b.x+b.w/2],[b.y-b.h/2,b.y+b.h/2],[b.z-b.d/2,b.z+b.d/2]];
+  for(let i=0;i<3;i++){
+    const [a,c]=limits[i];
+    if(Math.abs(v[i])<1e-8){if(o[i]<a||o[i]>c)return Infinity;continue;}
+    const t=(a-o[i])/v[i],u=(c-o[i])/v[i];
+    lo=Math.max(lo,Math.min(t,u));hi=Math.min(hi,Math.max(t,u));if(lo>hi)return Infinity;
+  }
+  return lo;
+}
+function raySphere(o,v,x,y,z,r){
+  const a=x-o[0],b=y-o[1],c=z-o[2],t=a*v[0]+b*v[1]+c*v[2];
+  const h=r*r-(a*a+b*b+c*c-t*t);if(h<0||t+Math.sqrt(h)<0)return Infinity;
+  return Math.max(0,t-Math.sqrt(h));
+}
+
+function makeMap(){
+  const rng=random(617),solids=[],models=[],pickups=[];
+  const box=(x,z,w,d,h,color,solid=false,y=h/2)=>{const b={x,z,y,w,d,h,color};models.push(b);if(solid)solids.push(b);return b;};
+  const rubble=['#686456','#66665d','#797263','#514f48'];
+  const supply=(x,z,kind)=>pickups.push({x,z,kind,active:true});
+  const container=(x,z,along,color)=>{
+    const w=along?3.2:8.6,d=along?8.6:3.2;
+    box(x,z,w,d,2.55,color,true);box(x,z,w+.09,d+.09,.13,'#292d29',false,2.51);
+    for(let k=-4;k<=4;k++){
+      if(along)for(const side of [-1,1])box(x+side*w/2,z+k*.85,.11,.13,2.2,color,false,1.23);
+      else for(const side of [-1,1])box(x+k*.85,z+side*d/2,.13,.12,2.2,color,false,1.23);
+    }
+    for(const k of [-1,1])box(x+k*(w/2-.18),z,w/26,d+.13,2.48,'#444440',false,1.25);
+  };
+  container(-7,5,true,'#4c5650');container(9,-5,false,'#725040');container(-16,-12,false,'#5c6660');
+  container(12,14,true,'#685638');container(-17,15,false,'#68504a');container(7,-22,true,'#5e674e');
+  container(24,6,true,'#605342');container(-26,-2,true,'#545d57');container(21,-19,false,'#574e46');
+  for(const [x,z] of [[-27,32],[31,-34],[40,22],[-37,-28],[4,-39]]){
+    const c='#69695f';
+    box(x,z-3,10,.55,3.7,c,true);box(x-5,z,.55,6,3.7,c,true);box(x+5,z,.55,6,3.7,c,true);
+    box(x-3.8,z+3,2.4,.55,3.7,c,true);box(x+3.8,z+3,2.4,.55,3.7,c,true);
+    box(x,z,10.7,6.7,.28,'#454c45',false,3.85);box(x,z,10,6,.13,'#59594b',false,.08);
+    supply(x,z,'shield');
+  }
+  for(const [x,z,k] of [[2,14,'ammo'],[-3,8,'med'],[1,-9,'shield'],[12,1,'ammo'],[-11,-8,'med'],[-14,11,'ammo'],[19,-15,'ammo'],[-22,-14,'ammo'],[19,22,'med'],[-28,14,'shield'],[29,-3,'med'],[-13,-28,'shield'],[0,-28,'ammo'],[-5,30,'shield'],[32,15,'ammo'],[-32,-20,'med'],[13,-33,'med'],[27,29,'shield']])supply(x,z,k);
+  for(let i=0;i<89;i++){
+    const x=(rng()-.5)*126,z=(rng()-.5)*126;
+    if(Math.hypot(x,z-16)<10||Math.abs(x)<2.8||distance({x,z},{x:0,z:0})<7||solids.some(b=>Math.abs(x-b.x)<b.w/2+2&&Math.abs(z-b.z)<b.d/2+2)||pickups.some(p=>distance(p,{x,z})<2))continue;
+    if(i%3===0&&Math.hypot(x,z)>24){
+      box(x,z,.6,.6,3.7,'#4f493a',true);box(x,z,2.8,2.9,1.7,'#4e5640',false,3);
+      box(x,z,2.15,2.2,1.65,'#5d6247',false,4.02);box(x,z,1.15,1.2,1.2,'#64694e',false,5.02);
+    }else{
+      const w=.8+rng()*2.3,d=.8+rng()*1.8,h=.44+rng()*1.25;
+      box(x,z,w,d,h,rubble[i%4],true);box(x,z,w*.81,d*.89,.11,'#81806a',false,h-.03);
+    }
+  }
+  for(let i=0;i<20;i++){
+    const a=i*Math.PI/10,d=73+rng()*22;
+    box(Math.sin(a)*d,-Math.cos(a)*d,6+rng()*16,7+rng()*15,2+rng()*14,'#565d55');
+  }
+  return {solids,models,pickups};
+}
+
+const STAGES=[{wait:29,time:20,r:41,x:-4,z:3},{wait:20,time:18,r:26,x:1,z:0},{wait:16,time:17,r:15,x:0,z:-3},{wait:13,time:19,r:5,x:2,z:-2}];
+function zoneAt(t){
+  let x=0,z=0,r=60;
+  for(let stage=0;stage<STAGES.length;stage++){
+    const s=STAGES[stage];
+    if(t<s.wait)return {x,z,r,stage,phase:'waiting',time:s.wait-t,next:s};t-=s.wait;
+    if(t<s.time){const k=t/s.time;return {x:x+(s.x-x)*k,z:z+(s.z-z)*k,r:r+(s.r-r)*k,stage,phase:'closing',time:s.time-t,next:s};}t-=s.time;
+    ({x,z,r}=s);
+  }
+  return {x,z,r,stage:STAGES.length,phase:'final',time:0,next:null};
+}
+
+class Match {
+  constructor(seed=41){
+    Object.assign(this,makeMap());this.rng=random(seed);this.elapsed=0;this.zone=zoneAt(0);this.events=[];this.effects=[];
+    this.player={x:0,z:17,y:1.64,yaw:0,pitch:0,health:100,shield:45,ammo:18,reserve:90};
+    this.cooldown=0;this.reload=0;this.kills=0;this.result=null;this.walk=0;this.stride=0;
+    const locations=[[2,-6],[-12,-4],[13,-11],[17,9],[-20,10],[-24,-15],[5,-28],[32,-23],[-34,24],[25,27],[-13,32],[36,1]];
+    this.enemies=locations.map(([x,z],i)=>({id:i+1,x,z,y:1.35,r:.78,hp:60,cooldown:2+this.rng()*3,awake:false,angle:this.rng()*6.28,hit:0,turn:this.rng()-.5}));
+  }
+  blocked(x,z,r){
+    if(Math.max(Math.abs(x),Math.abs(z))>WORLD/2-r)return true;
+    return this.solids.some(b=>Math.hypot(x-clamp(x,b.x-b.w/2,b.x+b.w/2),z-clamp(z,b.z-b.d/2,b.z+b.d/2))<r);
+  }
+  move(entity,dx,dz,r){
+    if(!this.blocked(entity.x+dx,entity.z,r))entity.x+=dx;
+    if(!this.blocked(entity.x,entity.z+dz,r))entity.z+=dz;
+  }
+  line(o,v,max){return this.solids.reduce((best,b)=>Math.min(best,rayBox(o,v,b,best)),max);}
+  nearest(){return this.pickups.filter(s=>s.active&&distance(this.player,s)<2.25).sort((a,b)=>distance(this.player,a)-distance(this.player,b))[0];}
+  pickup(){
+    const s=this.nearest();if(!s||this.result)return false;
+    const p=this.player;
+    if((s.kind==='ammo'&&p.reserve>=180)||(s.kind==='med'&&p.health>=100)||(s.kind==='shield'&&p.shield>=75))return false;
+    if(s.kind==='ammo')p.reserve=Math.min(180,p.reserve+36);
+    if(s.kind==='med')p.health=Math.min(100,p.health+45);
+    if(s.kind==='shield')p.shield=Math.min(75,p.shield+45);
+    s.active=false;this.events.push({type:'supply',kind:s.kind});return true;
+  }
+  startReload(){
+    const p=this.player;if(this.reload||p.ammo===18||p.reserve===0||this.result)return false;
+    this.reload=1.12;this.events.push({type:'reload'});return true;
+  }
+  shoot(){
+    const p=this.player;
+    if(this.cooldown>0||this.reload>0||this.result)return;
+    if(!p.ammo){this.startReload();return;}
+    p.ammo--;this.cooldown=.139;
+    const o=[p.x,p.y,p.z],v=direction(p.yaw,p.pitch);let t=this.line(o,v,74),target;
+    for(const e of this.enemies){if(e.hp<=0)continue;const hit=raySphere(o,v,e.x,e.y,e.z,e.r);if(hit<t){t=hit;target=e;}}
+    this.effects.push({from:[p.x+Math.cos(p.yaw)*.22,p.y-.23,p.z+Math.sin(p.yaw)*.22],to:o.map((a,i)=>a+v[i]*t),life:.075,color:'#ffe39c'});
+    this.events.push({type:'shot'});
+    if(target){target.hp-=30;target.hit=.12;target.awake=true;this.events.push({type:'hit'});if(target.hp<=0){this.kills++;this.events.push({type:'kill',id:target.id});}}
+  }
+  damage(amount,storm=false){
+    const p=this.player,absorbed=storm?0:Math.min(p.shield,amount);
+    p.shield-=absorbed;p.health=Math.max(0,p.health-(amount-absorbed));this.events.push({type:'damage',storm});
+  }
+  step(dt,input={}){
+    if(this.result)return;
+    const p=this.player;
+    this.elapsed+=dt;this.zone=zoneAt(this.elapsed);this.cooldown=Math.max(0,this.cooldown-dt);
+    if(this.reload>0){this.reload=Math.max(0,this.reload-dt);if(!this.reload){const rounds=Math.min(18-p.ammo,p.reserve);p.ammo+=rounds;p.reserve-=rounds;this.events.push({type:'loaded'});}}
+    let x=input.x||0,z=input.z||0;const mag=Math.hypot(x,z);
+    if(mag>1){x/=mag;z/=mag;}
+    const pace=input.sprint?8:5.1,c=Math.cos(p.yaw),s=Math.sin(p.yaw),ox=p.x,oz=p.z;
+    this.move(p,(x*c+z*s)*pace*dt,(x*s-z*c)*pace*dt,.43);
+    const moved=Math.hypot(p.x-ox,p.z-oz);this.walk+=moved*2.2;this.stride+=(Math.min(1,moved/(dt*4||1))-this.stride)*Math.min(1,dt*11);
+    if(input.fire)this.shoot();
+    const zone=this.zone;
+    if(distance(p,zone)>zone.r)this.damage((5+zone.stage*2)*dt,true);
+    for(const e of this.enemies){
+      if(e.hp<=0)continue;
+      e.hit=Math.max(0,e.hit-dt);e.y=1.39+Math.sin(this.elapsed*3+e.id)*.15;
+      const d=distance(e,p),outside=distance(e,zone)>zone.r-.8;
+      e.awake=e.awake||d<20||this.elapsed>36;e.cooldown-=dt;
+      const yaw=heading(e,outside?zone:p);
+      if(outside||(e.awake&&d>7)){
+        const slow=outside?3.5:2.35;
+        let a=yaw;
+        for(const offset of [0,(e.turn>0?1:-1)*1.03,(e.turn>0?-1:1)*1.03,1.7,-1.7]){
+          a=yaw+offset;if(!this.blocked(e.x+Math.sin(a)*1.05,e.z-Math.cos(a)*1.05,.55))break;
+        }
+        this.move(e,Math.sin(a)*slow*dt,-Math.cos(a)*slow*dt,.55);
+        e.angle=a;
+      }else if(e.awake){e.angle=heading(e,p);const a=e.angle+(e.turn>0?1:-1)*Math.PI/2;this.move(e,Math.sin(a)*dt*1.15,-Math.cos(a)*dt*1.15,.55);}
+      if(distance(e,zone)>zone.r+1)e.hp-=dt*(3+zone.stage*2);
+      if(e.hp>0&&e.awake&&d<24&&e.cooldown<=0){
+        const o=[e.x,e.y,e.z],v=[p.x-e.x,p.y-e.y,p.z-e.z],len=Math.hypot(...v);if(len<.05)continue;
+        if(this.line(o,v.map(k=>k/len),len)>=len){
+          e.cooldown=1.9+this.rng()*1.6;
+          if(this.rng()<.49){this.damage(5+Math.floor(this.rng()*4));this.effects.push({from:o,to:[p.x,p.y-.15,p.z],life:.13,color:'#ff8356'});}
+          else this.effects.push({from:o,to:[p.x+(this.rng()-.5)*3,p.y+(this.rng()-.5)*2,p.z+(this.rng()-.5)*3],life:.13,color:'#ff8356'});
+        }else e.cooldown=.24;
+      }
+    }
+    this.effects=this.effects.filter(e=>(e.life-=dt)>0);
+    if(p.health<=0)this.result='lost';else if(!this.enemies.some(e=>e.hp>0))this.result='won';
+  }
+}
+
+
+const VERT=`
+attribute vec3 aPosition, aColor;
+attribute float aMaterial;
+uniform mat4 uView;
+uniform vec4 uLens;
+varying vec3 vPos, vColor;
+varying float vMaterial;
+void main(){
+  vec4 q=uView*vec4(aPosition,1.0);
+  gl_Position=vec4(q.x*uLens.x,q.y*uLens.y,q.z*uLens.z+uLens.w,-q.z);
+  vPos=aPosition;vColor=aColor;vMaterial=aMaterial;
+}`;
+const FRAG=`
+precision mediump float;
+varying vec3 vPos, vColor;
+varying float vMaterial;
+uniform vec3 uEye;
+uniform vec2 uSize;
+uniform vec3 uZone;
+float noise(vec2 p){return fract(sin(dot(mod(p,289.0),vec2(12.9898,78.233)))*4375.5453);}
+void main(){
+  vec3 col=vColor;
+  if(vMaterial>0.5&&vMaterial<1.5){
+    vec2 p=vPos.xz;
+    float patch=noise(floor(p*1.3))*.045+sin(p.x*.47+p.y*.64)*.023+sin(p.y*.16)*.032;
+    col+=patch;
+    float road=1.0-smoothstep(1.85,2.9,abs(p.x+.37*sin(p.y*.2)));
+    col=mix(col,vec3(.30,.29,.247)+patch*.7,road*.76);
+    float painted=(1.0-smoothstep(.028,.048,abs(p.x)))*step(.72,fract(p.y*.26));
+    col=mix(col,vec3(.56,.48,.32),painted*.62);
+    float dg=abs(length(p-uZone.xy)-uZone.z);
+    col=mix(col,vec3(.31,.67,.66),.68*(1.0-smoothstep(.1,.33,dg)));
+  }
+  if(vMaterial>1.5&&vMaterial<2.5){
+    float scan=smoothstep(.76,.98,fract(vPos.y*1.18));
+    gl_FragColor=vec4(col,.105+scan*.15);return;
+  }
+  if(vMaterial<3.5){
+    float fog=1.0-exp(-length(vPos-uEye)*.016);
+    col=mix(col,vec3(.50,.53,.48),fog*.88);
+  }
+  gl_FragColor=vec4(col,1.0);
+}`;
+const SKY_VERT=`attribute vec2 aPoint;varying vec2 vUV;void main(){vUV=aPoint;gl_Position=vec4(aPoint,0.,1.);}`;
+const SKY_FRAG=`
+precision mediump float;varying vec2 vUV;uniform vec3 uCamera;
+void main(){
+  float h=vUV.y+uCamera.y*1.31;
+  vec3 col=mix(vec3(.55,.57,.50),vec3(.15,.22,.23),smoothstep(-.10,1.0,h));
+  vec2 p=vec2(vUV.x+sin(uCamera.x)*.55,h);
+  float ribbon=.5+.5*sin(p.x*6.3+h*14.5+sin(p.x*5.));
+  col+=ribbon*.049*exp(-abs(h-.47)*7.);
+  float glow=exp(-length(vec2((p.x+.42)*1.03,(h-.31)*1.75))*4.5);
+  col+=vec3(.37,.22,.095)*glow;
+  gl_FragColor=vec4(col,1.);
+}`;
+
+function shader(gl,type,source){
+  const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;
+}
+function program(gl,vs,fs){
+  const p=gl.createProgram();gl.attachShader(p,shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;
+}
+const colorCache=new Map();
+function rgb(hex){if(!colorCache.has(hex))colorCache.set(hex,[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));return colorCache.get(hex);}
+function vertex(a,p,c,m){a.push(...p,...c,m);}
+function quad(a,p,q,r,s,c,m=0){for(const v of [p,q,r,p,r,s])vertex(a,v,c,m);}
+function box(a,x,y,z,w,h,d,hex,transform=null,mat=0){
+  const pts=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([i,j,k])=>{
+    const p=[x+i*w/2,y+j*h/2,z+k*d/2];return transform?transform(...p):p;
+  });
+  const c=rgb(hex);
+  for(const [i,j,k,l,light] of [[0,1,2,3,.79],[5,4,7,6,.90],[4,0,3,7,.70],[1,5,6,2,.86],[3,2,6,7,1.13],[4,5,1,0,.56]])quad(a,pts[i],pts[j],pts[k],pts[l],c.map(v=>Math.min(1,v*light)),mat);
+}
+const kinds={ammo:'#f4be72',med:'#92e7a8',shield:'#78e0ed'};
+
+class Renderer{
+  constructor(canvas,models){
+    this.canvas=canvas;
+    const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+    if(!gl)throw new Error('WebGL 不可用');
+    const p=this.p=program(gl,VERT,FRAG);const sky=this.sky=program(gl,SKY_VERT,SKY_FRAG);
+    this.a=['aPosition','aColor','aMaterial'].map(n=>gl.getAttribLocation(p,n));
+    this.u=Object.fromEntries(['uView','uLens','uEye','uZone'].map(n=>[n,gl.getUniformLocation(p,n)]));
+    this.skyA=gl.getAttribLocation(sky,'aPoint');this.skyU=gl.getUniformLocation(sky,'uCamera');
+    this.skyBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.skyBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const a=[],edge=WORLD/2+46;
+    quad(a,[-edge,0,-edge],[-edge,0,edge],[edge,0,edge],[edge,0,-edge],rgb('#5e624a'),1);
+    for(const b of models){
+      if(b.y-b.h/2<.2)quad(a,[b.x-b.w*.57,.005,b.z-b.d*.58],[b.x+b.w*.76,.005,b.z-b.d*.58],[b.x+b.w*.76,.005,b.z+b.d*.72],[b.x-b.w*.57,.005,b.z+b.d*.72],rgb('#474c3b'));
+      box(a,b.x,b.y,b.z,b.w,b.h,b.d,b.color);
+    }
+    const rng=random(605);
+    for(let i=0;i<1220;i++){
+      const x=(rng()-.5)*134,z=(rng()-.5)*134;
+      if(Math.abs(x)<2.4||models.some(b=>b.y<2.6&&Math.abs(b.x-x)<b.w/2&&Math.abs(b.z-z)<b.d/2))continue;
+      const h=.12+rng()*.39,c=rgb(i%2?'#70744d':'#82805b');
+      vertex(a,[x-.07,.012,z],c,0);vertex(a,[x+.063,.012,z+.052],c,0);vertex(a,[x+.11,h,z-.024],c,0);
+      vertex(a,[x,.012,z-.06],c,0);vertex(a,[x+.013,.012,z+.085],c,0);vertex(a,[x-.09,h*.75,z+.065],c,0);
+    }
+    this.staticBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.staticBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);this.count=a.length/7;
+    this.dynamic=gl.createBuffer();this.lost=false;
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.lost=true;});
+  }
+  bind(buf){const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(let i=0;i<3;i++){gl.enableVertexAttribArray(this.a[i]);gl.vertexAttribPointer(this.a[i],i===2?1:3,gl.FLOAT,false,28,i*12);}}
+  verts(a){if(!a.length)return;const gl=this.gl;this.bind(this.dynamic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,a.length/7);}
+  render(match,camera,mode,recoil){
+    if(this.lost)return;
+    const gl=this.gl,canvas=this.canvas,ratio=Math.min(devicePixelRatio||1,1.5,1440/Math.max(1,canvas.clientWidth));
+    const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    gl.viewport(0,0,w,h);
+    const {x,y,z,yaw,pitch}=camera,eye=[x,y,z],forward=direction(yaw,pitch),right=[Math.cos(yaw),0,Math.sin(yaw)];
+    const up=[-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),Math.cos(yaw)*Math.sin(pitch)];
+    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    gl.disable(gl.DEPTH_TEST);gl.useProgram(this.sky);gl.bindBuffer(gl.ARRAY_BUFFER,this.skyBuffer);gl.enableVertexAttribArray(this.skyA);gl.vertexAttribPointer(this.skyA,2,gl.FLOAT,false,0,0);gl.uniform3f(this.skyU,yaw,pitch,0);gl.drawArrays(gl.TRIANGLES,0,3);gl.disableVertexAttribArray(this.skyA);
+    gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.useProgram(this.p);
+    const f=w/h<.82?1.08:1.35;
+    gl.uniform4f(this.u.uLens,f/(w/h),f,-1.0008,-.12005);
+    gl.uniformMatrix4fv(this.u.uView,false,[right[0],up[0],-forward[0],0,right[1],up[1],-forward[1],0,right[2],up[2],-forward[2],0,-dot(right,eye),-dot(up,eye),dot(forward,eye),1]);
+    gl.uniform3f(this.u.uEye,x,y,z);const zone=match.zone;gl.uniform3f(this.u.uZone,zone.x,zone.z,zone.r);
+    this.bind(this.staticBuffer);gl.drawArrays(gl.TRIANGLES,0,this.count);
+    const a=[];const tm=match.elapsed;
+    for(const s of match.pickups){
+      if(!s.active)continue;const c=kinds[s.kind],by=.29+Math.sin(tm*2+s.x)*.065;
+      box(a,s.x,.125,s.z,.78,.24,.58,'#282f2b');box(a,s.x,by,s.z,.62,.31,.44,'#4c554a');
+      box(a,s.x,by+.03,s.z,.64,.078,.46,c);box(a,s.x,by+.54,s.z,.047,.40,.047,c);
+    }
+    for(const e of match.enemies){
+      if(e.hp<=0)continue;
+      const c=Math.cos(e.angle),s=Math.sin(e.angle),col=e.hit?'#e2a56f':'#353e3b';
+      const transform=(x,y,z)=>[e.x+x*c+z*s,e.y+y,e.z-x*s+z*c];
+      const b=(...args)=>box(a,...args,transform);
+      b(0,0,0,.9,.54,.67,col);b(0,.29,0,.56,.17,.5,'#6a6d5f');b(0,0,-.35,.4,.15,.07,'#ff865e');
+      for(const k of [-1,1]){b(k*.52,.04,0,.36,.14,.23,'#74776a');b(k*.78,.05,0,.31,.25,.46,col);b(k*.78,-.09,0,.22,.07,.31,'#eab56a');b(k*.78,.18,0,.60,.023,.085,'#8b9080');}
+    }
+    for(const fx of match.effects){
+      const d=.026,p=fx.from,q=fx.to,c=rgb(fx.color);
+      quad(a,[p[0]-d,p[1],p[2]],[p[0]+d,p[1],p[2]],[q[0]+d,q[1],q[2]],[q[0]-d,q[1],q[2]],c,4);
+      quad(a,[p[0],p[1]-d,p[2]],[p[0],p[1]+d,p[2]],[q[0],q[1]+d,q[2]],[q[0],q[1]-d,q[2]],c,4);
+    }
+    this.verts(a);
+    const ring=[];
+    for(let i=0;i<84;i++){
+      const t=i*Math.PI/42,u=(i+1)*Math.PI/42;
+      const p=[zone.x+Math.cos(t)*zone.r,0,zone.z+Math.sin(t)*zone.r],q=[zone.x+Math.cos(u)*zone.r,0,zone.z+Math.sin(u)*zone.r];
+      quad(ring,p,q,[q[0],7,q[2]],[p[0],7,p[2]],rgb('#68c0bd'),2);
+    }
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);this.verts(ring);gl.depthMask(true);gl.disable(gl.BLEND);
+    if(mode==='playing'||mode==='paused'){
+      const gear=[],shift=Math.sin(match.walk)*.029*match.stride,drop=match.reload>0?Math.sin(Math.PI*match.reload/1.12)*.23:0;
+      const t=(x,y,z)=>{
+        const a=x+(w/h<.82?.19:.31)+shift,b=y-.315+Math.cos(match.walk*2)*.014*match.stride+recoil*.085-drop,c=z+.64-recoil*.14;
+        return eye.map((n,i)=>n+right[i]*a+up[i]*b+forward[i]*c);
+      };
+      const b=(...args)=>box(gear,...args,t,4);
+      b(0,0,0,.24,.24,.41,'#333c39');b(0,.10,.045,.20,.09,.27,'#697064');
+      b(0,.006,.26,.16,.15,.22,'#485554');b(0,.004,.335,.20,.18,.095,'#252d2c');
+      b(0,.105,.19,.065,.021,.30,'#add2ad');b(0,.15,-.02,.08,.048,.055,'#c8ad70');
+      b(-.067,-.135,.07,.09,.13,.14,'#9d805f');b(.115,-.14,-.095,.15,.17,.23,'#51594a');
+      if(recoil>.65)b(0,.01,.44,.11,.095,.13,'#ffd98c');
+      gl.clear(gl.DEPTH_BUFFER_BIT);this.verts(gear);
+    }
+    for(const i of this.a)gl.disableVertexAttribArray(i);
+  }
+}
+
+
+const by=id=>document.getElementById(id);
+const ui=Object.fromEntries('viewport menu start hud health shield ammo reserve alive zone-time zone-phase compass bearing feed prompt objective damage hitmarker minimap pause overlay overlay-title overlay-text resume restart quit touch stick stick-thumb look fire reload interact sprint'.split(' ').map(id=>[id,by(id)]));
+const {viewport,menu,hud,overlay,touch}=ui,ctx=ui.minimap.getContext('2d');
+const coarse=matchMedia('(pointer: coarse)');let touchMode=coarse.matches;
+const keys=new Set(),joy={id:null,x:0,z:0},look={id:null,x:0,y:0},hold={fire:null,sprint:null};
+let match=new Match(),renderer,audio,mode='menu',cursorDrag=false,mouseFire=false,ownsLock=false;
+let recoil=0,flash=0,hit=0,toast=0,last=performance.now(),hudTimer=0;
+const labels={ammo:'能量弹匣',med:'急救包',shield:'护盾电池'};
+const phaseText={waiting:'安全区稳定',closing:'电磁圈收缩中',final:'最终安全区'};
+
+function text(id,value){const s=String(value),node=ui[id];if(node.textContent!==s)node.textContent=s;}
+function setMode(next){
+  mode=next;document.body.dataset.state=next;
+  menu.hidden=next!=='menu';hud.hidden=next==='menu';overlay.hidden=next!=='paused'&&next!=='ended';
+  touch.hidden=!touchMode||next!=='playing';ui.pause.hidden=next!=='playing';ui.resume.hidden=next!=='paused';
+}
+function stopInput(){
+  keys.clear();mouseFire=false;cursorDrag=false;joy.id=look.id=hold.fire=hold.sprint=null;joy.x=joy.z=0;
+  ui['stick-thumb'].style.transform='';ui.sprint.classList.remove('is-active');ui.fire.classList.remove('is-active');
+}
+function pointer(){
+  if(touchMode||!viewport.requestPointerLock||document.pointerLockElement===viewport)return;
+  try{const result=viewport.requestPointerLock();if(result?.catch)result.catch(()=>{});}catch{}
+}
+function release(){if(document.pointerLockElement===viewport)document.exitPointerLock?.();}
+function notify(message,seconds=3.1){text('feed',message);toast=seconds;ui.feed.classList.add('is-active');}
+function wakeAudio(){
+  try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){audio??=new Audio();if(audio.state==='suspended')audio.resume().catch(()=>{});}}catch{}
+}
+function tone(start,end,seconds,volume,type='sine'){
+  if(audio?.state!=='running')return;
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.type=type;o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+seconds);
+  g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+seconds);
+  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+seconds);
+}
+function start(){
+  if(!renderer||renderer.lost)return;
+  stopInput();wakeAudio();match=new Match();recoil=hit=flash=0;ui.damage.style.opacity='0';ui.hitmarker.classList.remove('is-active');setMode('playing');hudUpdate();
+  notify('任务开始 · 消灭巡逻无人机，留在安全区内',4.3);pointer();
+}
+function pause(){
+  if(mode!=='playing')return;setMode('paused');stopInput();release();
+  text('overlay-title','行动暂停');text('overlay-text','返回战场后，安全区计时将继续。');ui.resume.focus();
+}
+function resume(){if(mode!=='paused')return;wakeAudio();setMode('playing');pointer();}
+function quit(){stopInput();setMode('menu');release();ui.start.focus();}
+function finish(){
+  setMode('ended');stopInput();release();
+  const win=match.result==='won';text('overlay-title',win?'任务完成':'信号中断');
+  const t=Math.floor(match.elapsed),time=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
+  text('overlay-text',`${win?'所有无人机均已离线。':'你未能活到最后。'}击落 ${match.kills} 架无人机 · 生存 ${time}`);
+  tone(win?295:140,win?590:62,.5,.055);ui.restart.focus();
+}
+
+function aim(dx,dy,rate){
+  const p=match.player;p.yaw=(p.yaw+dx*rate)%(Math.PI*2);p.pitch=clamp(p.pitch-dy*rate,-1.33,1.33);
+}
+function onKey(e,down){
+  if(mode!=='playing'&&!(down&&!e.repeat&&mode==='paused'&&e.code==='Escape'))return;
+  if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyR','KeyE','Space','Escape','KeyP'].includes(e.code))e.preventDefault();
+  if(!down){keys.delete(e.code);return;}
+  keys.add(e.code);if(e.repeat)return;
+  if(e.code==='KeyR')match.startReload();if(e.code==='KeyE')match.pickup();
+  if(e.code==='Escape'||e.code==='KeyP'){if(mode==='paused')resume();else pause();}
+}
+window.addEventListener('keydown',e=>onKey(e,true));window.addEventListener('keyup',e=>onKey(e,false));
+window.addEventListener('blur',()=>{if(mode==='playing')pause();else stopInput();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('pointerlockchange',()=>{
+  const locked=document.pointerLockElement===viewport;if(ownsLock&&!locked&&mode==='playing')pause();ownsLock=locked;
+});
+document.addEventListener('mousemove',e=>{if(mode==='playing'&&(document.pointerLockElement===viewport||cursorDrag))aim(e.movementX,e.movementY,.0025);});
+viewport.addEventListener('pointerdown',e=>{
+  if(mode!=='playing'||e.pointerType==='touch'||e.button!==0)return;
+  mouseFire=true;cursorDrag=true;match.shoot();viewport.setPointerCapture?.(e.pointerId);pointer();
+});
+window.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&e.button===0)mouseFire=cursorDrag=false;});
+window.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')mouseFire=cursorDrag=false;});
+coarse.addEventListener('change',e=>{touchMode=e.matches;setMode(mode);});
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchMode){touchMode=true;if(mode==='playing')setMode(mode);}},true);
+
+function stick(e){
+  const b=ui.stick.getBoundingClientRect(),r=Math.max(1,Math.min(b.width,b.height)*.36);
+  const x=(e.clientX-b.left-b.width/2)/r,z=(b.top+b.height/2-e.clientY)/r,length=Math.max(1,Math.hypot(x,z));
+  joy.x=x/length;joy.z=z/length;ui['stick-thumb'].style.transform=`translate(${joy.x*r}px,${-joy.z*r}px)`;
+}
+function drag(node,state,startDrag,moveDrag,endDrag){
+  node.addEventListener('pointerdown',e=>{
+    if(mode!=='playing'||state.id!==null)return;e.preventDefault();state.id=e.pointerId;node.setPointerCapture?.(e.pointerId);startDrag(e);
+  });
+  node.addEventListener('pointermove',e=>{if(state.id===e.pointerId)moveDrag(e);});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])node.addEventListener(name,e=>{
+    if(state.id!==e.pointerId)return;state.id=null;endDrag();
+  });
+}
+drag(ui.stick,joy,stick,stick,()=>{joy.x=joy.z=0;ui['stick-thumb'].style.transform='';});
+drag(ui.look,look,e=>{look.x=e.clientX;look.y=e.clientY;},e=>{
+  aim(e.clientX-look.x,e.clientY-look.y,.0046);look.x=e.clientX;look.y=e.clientY;
+},()=>{});
+for(const id of ['fire','sprint']){
+  const node=ui[id];
+  node.addEventListener('pointerdown',e=>{
+    if(mode!=='playing'||hold[id]!==null)return;e.preventDefault();hold[id]=e.pointerId;node.setPointerCapture?.(e.pointerId);node.classList.add('is-active');if(id==='fire')match.shoot();
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])node.addEventListener(name,e=>{
+    if(hold[id]===e.pointerId){hold[id]=null;node.classList.remove('is-active');}
+  });
+}
+ui.reload.addEventListener('click',()=>match.startReload());ui.interact.addEventListener('click',()=>match.pickup());
+for(const [id,fn] of Object.entries({start,pause,resume,restart:start,quit}))ui[id].addEventListener('click',fn);
+
+function drawMap(){
+  const canvas=ui.minimap,b=canvas.getBoundingClientRect(),s=Math.max(1,Math.round(Math.min(b.width,b.height)*(devicePixelRatio>1?2:1)));
+  if(canvas.width!==s||canvas.height!==s)canvas.width=canvas.height=s;
+  const scale=s/WORLD,m=n=>s/2+n*scale,c=ctx,z=match.zone,p=match.player;
+  c.fillStyle='#1d2624';c.fillRect(0,0,s,s);
+  c.strokeStyle='#ffffff14';c.lineWidth=Math.max(1,s/130);c.beginPath();
+  for(let i=1;i<6;i++){const k=i*s/6;c.moveTo(k,0);c.lineTo(k,s);c.moveTo(0,k);c.lineTo(s,k);}c.stroke();
+  c.fillStyle='#4a5148';c.fillRect(m(-1.7),0,3.4*scale,s);
+  c.fillStyle='#b2ab885c';for(const b of match.solids)if(b.w*b.d>2)c.fillRect(m(b.x-b.w/2),m(b.z-b.d/2),b.w*scale,b.d*scale);
+  c.fillStyle='#0b1a1b87';c.beginPath();c.rect(0,0,s,s);c.arc(m(z.x),m(z.z),z.r*scale,0,Math.PI*2);c.fill('evenodd');
+  c.strokeStyle='#74d2c4';c.beginPath();c.arc(m(z.x),m(z.z),z.r*scale,0,Math.PI*2);c.stroke();
+  if(z.next&&z.phase==='waiting'){
+    c.strokeStyle='#a2dfd190';c.setLineDash([s*.022,s*.021]);c.beginPath();c.arc(m(z.next.x),m(z.next.z),z.next.r*scale,0,Math.PI*2);c.stroke();c.setLineDash([]);
+  }
+  for(const q of match.pickups){if(!q.active)continue;c.fillStyle=q.kind==='ammo'?'#f2b86b':q.kind==='shield'?'#77bec9':'#94d9a3';c.fillRect(m(q.x),m(q.z),s*.014,s*.014);}
+  c.save();c.translate(m(p.x),m(p.z));c.rotate(p.yaw);c.beginPath();c.moveTo(0,-s*.047);c.lineTo(s*.03,s*.028);c.lineTo(0,s*.017);c.lineTo(-s*.03,s*.028);c.closePath();c.fillStyle='#ffe0a5';c.fill();c.restore();
+}
+const compass=['北 N','东北 NE','东 E','东南 SE','南 S','西南 SW','西 W','西北 NW'];
+function hudUpdate(){
+  const p=match.player,z=match.zone;const deg=((Math.round(p.yaw*180/Math.PI)%360)+360)%360;
+  for(const [id,value] of Object.entries({health:Math.ceil(p.health),shield:Math.ceil(p.shield),ammo:String(p.ammo).padStart(2,'0'),reserve:p.reserve,alive:match.enemies.filter(e=>e.hp>0).length,compass:compass[Math.round(deg/45)%8],bearing:`${String(deg).padStart(3,'0')}°`,'zone-time':z.phase==='final'?'—':`00:${String(Math.ceil(z.time)).padStart(2,'0')}`,'zone-phase':phaseText[z.phase]}))text(id,value);
+  hud.style.setProperty('--health',`${p.health}%`);hud.style.setProperty('--shield',`${p.shield/75*100}%`);
+  const supply=match.nearest(),outside=distance(p,z)>z.r;
+  const hint=match.reload>0?'正在更换能量匣…':outside?'警告：已离开安全区':supply?`${touchMode?'拾取键':'[E]'} ${labels[supply.kind]}`:p.ammo===0?(touchMode?'触碰换弹键':'[R] 更换能量匣'):'';
+  text('prompt',hint);ui.prompt.hidden=!hint;text('objective',outside?'返回安全区':'清除无人机 · 在缩圈中生存');drawMap();
+}
+function presentEvents(){
+  for(const e of match.events){
+    if(e.type==='shot'){recoil=1;tone(155,48,.13,.085,'triangle');}
+    if(e.type==='hit'){hit=.15;tone(530,290,.06,.04);}
+    if(e.type==='damage'){flash=Math.max(flash,e.storm?.29:.54);if(!e.storm)tone(85,43,.13,.045,'triangle');}
+    if(e.type==='kill')notify(`击落巡逻无人机 #${String(e.id).padStart(2,'0')} · 已击落 ${match.kills} 架`);
+    if(e.type==='supply'){notify(`已拾取 ${labels[e.kind]}`);tone(374,694,.13,.035);}
+    if(e.type==='reload')tone(125,260,.12,.035,'triangle');
+    if(e.type==='loaded')tone(225,440,.10,.035,'triangle');
+  }
+  match.events.length=0;
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=clamp((now-last)/1000,0,.05);last=now;
+  if(mode==='playing'){
+    const down=k=>keys.has(k)?1:0;
+    aim((down('ArrowRight')-down('ArrowLeft'))*dt,(down('ArrowDown')-down('ArrowUp'))*dt,1.7);
+    match.step(dt,{x:down('KeyD')-down('KeyA')+joy.x,z:down('KeyW')-down('KeyS')+joy.z,sprint:down('ShiftLeft')||down('ShiftRight')||hold.sprint!==null,fire:mouseFire||hold.fire!==null||keys.has('Space')});
+    presentEvents();recoil=Math.max(0,recoil-dt*6.8);flash=Math.max(0,flash-dt*2.25);hit=Math.max(0,hit-dt);toast=Math.max(0,toast-dt);
+    ui.damage.style.opacity=String(flash);ui.hitmarker.classList.toggle('is-active',hit>0);ui.feed.classList.toggle('is-active',toast>0);
+    hudTimer-=dt;if(hudTimer<=0||match.result){hudTimer=.085;hudUpdate();}
+    if(match.result)finish();
+  }
+  const camera=mode==='menu'?{x:-.9+Math.sin(now*.00028)*1.4,y:3.4,z:19.8,yaw:.075+Math.sin(now*.00018)*.14,pitch:-.038}:match.player;
+  renderer.render(match,camera,mode,recoil);
+}
+setMode('menu');
+try {
+  renderer=new Renderer(viewport,match.models);
+  requestAnimationFrame(frame);
+  viewport.addEventListener('webglcontextlost',()=>{
+    if(mode==='playing')pause();ui.start.disabled=true;
+    if(mode==='menu')ui.start.textContent='图形已中断 · 请刷新重试';else{text('overlay-text','图形连接已中断，请刷新页面后重试。');ui.resume.disabled=ui.restart.disabled=true;}
+  });
+}catch(error){
+  ui.start.disabled=true;ui.start.textContent='此设备无法启动 3D 游戏';
+  const tip=document.createElement('p');tip.textContent='需要支持 WebGL 的现代浏览器。请尝试启用硬件加速，或用其他浏览器打开。';ui.start.after(tip);console.error(error);
+}
+
+  </script>
+</head>
+<body data-state="menu">
+  <main id="app" aria-label="FRONTIER / 边境余烬">
+    <canvas id="viewport" aria-label="边境余烬游戏画面"></canvas>
+
+    <section id="menu" aria-labelledby="game-title">
+      <div class="menu-grain" aria-hidden="true"></div>
+      <div class="menu-shell">
+        <header class="masthead">
+          <div class="brand">
+            <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M18 2.5 33.5 18 18 33.5 2.5 18 18 2.5Z" stroke="currentColor"/>
+              <path d="M9.5 22.5 17.8 11l8.7 11.5h-5.1l-3.6-4.7-3.3 4.7h-5Z" fill="currentColor"/>
+            </svg>
+            <div><strong>FRONTIER DIVISION</strong><span>边境行动组</span></div>
+          </div>
+          <div class="dispatch"><i aria-hidden="true"></i><span>信号已连通<span class="dispatch-en" lang="en"> / LINK ESTABLISHED</span></span></div>
+        </header>
+
+        <div class="menu-main">
+          <div class="hero">
+            <p class="eyebrow"><span>01</span><span class="rule" aria-hidden="true"></span><span>边境行动档案</span></p>
+            <h1 id="game-title"><span class="wordmark" lang="en">FRONTIER</span><span class="subtitle">边境余烬</span></h1>
+            <p class="hero-copy">信号圈正在收缩。穿过荒野，回收补给，在失控哨机的围猎中活到最后。</p>
+            <button id="start" type="button">
+              <span class="start-icon" aria-hidden="true">▶</span><span class="start-label">进入战区<small lang="en">BEGIN MISSION</small></span><span class="start-arrow" aria-hidden="true">↗</span>
+            </button>
+            <details class="howto">
+              <summary><span aria-hidden="true">＋</span> 操作指南 <span class="howto-en" lang="en">/ FIELD MANUAL</span></summary>
+              <div class="controls-detail">
+                <p><span>键鼠</span><kbd>W A S D</kbd> 移动 · 鼠标瞄准／发射 · <kbd>R</kbd> 换弹 · <kbd>E</kbd> 拾取 · <kbd>Shift</kbd> 冲刺 · <kbd>Esc</kbd> 暂停</p>
+                <p><span>触屏</span> 左侧摇杆移动，拖动右侧视野瞄准，使用屏幕按钮执行动作。</p>
+              </div>
+            </details>
+          </div>
+
+          <aside class="field-intel" aria-label="任务简报">
+            <div class="sector-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><b></b></div>
+            <div class="intel-card">
+              <div class="intel-top"><span lang="en">FIELD INTEL</span><span class="intel-id" lang="en">FD—01</span></div>
+              <h2>灰烬地带</h2>
+              <p lang="en">THE ASH BELT</p>
+              <div class="intel-bottom"><span>单人生存</span><span>无人哨机</span></div>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="menu-footer">
+          <div><span class="footer-bars" aria-hidden="true">▰▰▰</span> <span lang="en">FIELD OPS</span><span class="footer-divider" aria-hidden="true"></span><span>单人行动</span></div>
+          <span class="footer-right" lang="en">01 <b>/</b> SURVIVAL PROTOCOL</span>
+        </footer>
+      </div>
+    </section>
+
+    <section id="hud" aria-label="游戏状态" hidden>
+      <div class="hud-compass hud-plate">
+        <span id="compass" aria-label="方位">北</span><strong id="bearing" aria-label="方位角">000°</strong>
+        <div class="compass-ticks" aria-hidden="true"></div>
+      </div>
+      <div class="hud-mission hud-plate">
+        <div class="mission-tag"><i aria-hidden="true"></i><span>行动目标</span></div>
+        <p id="objective">存活并留在信号圈内</p>
+        <div class="hud-zone"><span id="zone-phase">信号圈</span><strong id="zone-time">--:--</strong></div>
+      </div>
+      <div class="hud-map hud-plate">
+        <div class="map-header"><span>战术地图</span><span class="live-count">剩余 <strong id="alive">--</strong></span></div>
+        <canvas id="minimap" width="144" height="144" aria-label="战术地图"></canvas>
+      </div>
+      <button id="pause" class="hud-action" type="button" aria-label="暂停游戏" title="暂停游戏">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>
+      </button>
+      <div id="feed" role="log" aria-label="行动动态"></div>
+      <div class="hud-vitals hud-plate">
+        <div><span><i class="vital-dot health-dot" aria-hidden="true"></i>生命</span><strong id="health">100</strong></div>
+        <div><span><i class="vital-dot shield-dot" aria-hidden="true"></i>护盾</span><strong id="shield">50</strong></div>
+      </div>
+      <div class="hud-ammo hud-plate"><span class="ammo-label">脉冲发射器</span><div><strong id="ammo" aria-label="当前弹量">24</strong><span aria-hidden="true">/</span><span id="reserve" aria-label="备用弹量">72</span></div></div>
+      <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+      <div id="hitmarker" aria-hidden="true"><i></i><i></i></div>
+      <div id="damage" aria-hidden="true"></div>
+      <div id="prompt" role="status" aria-label="行动提示"></div>
+    </section>
+
+    <div id="touch" aria-label="触屏操作" hidden>
+      <div id="stick" aria-label="移动摇杆"><div id="stick-thumb"></div></div>
+      <div id="look" aria-label="拖动瞄准"></div>
+      <div class="touch-buttons">
+        <button id="sprint" class="touch-button" type="button">冲刺</button>
+        <button id="interact" class="touch-button" type="button">拾取</button>
+        <button id="reload" class="touch-button" type="button">换弹</button>
+        <button id="fire" class="touch-button" type="button">发射</button>
+      </div>
+    </div>
+
+    <section id="overlay" aria-labelledby="overlay-title" aria-describedby="overlay-text" role="dialog" aria-modal="true" hidden>
+      <div class="overlay-card">
+        <p class="eyebrow"><span class="rule" aria-hidden="true"></span><span lang="en">FRONTIER / FIELD OPS</span></p>
+        <h2 id="overlay-title">行动暂停</h2>
+        <p id="overlay-text">准备完毕后继续行动。</p>
+        <div class="overlay-actions">
+          <button id="resume" type="button">继续行动</button>
+          <button id="restart" type="button">重新开始</button>
+          <button id="quit" type="button">返回主菜单</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
